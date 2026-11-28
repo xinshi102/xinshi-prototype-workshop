@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>xinshi 原型工坊</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/grapes.min.css">
+  <link rel="stylesheet" href="/editor.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span id="brand-name">信使工坊</span>
+      <span id="brand-badge" class="brand-badge">自用</span>
+    </div>
+    <label class="project-title"><span class="sr-only">工程名称</span><input id="project-name" maxlength="120" placeholder="工程名称"></label>
+    <div class="history-controls" role="group" aria-label="编辑历史">
+      <button id="undo" class="icon-button" type="button" aria-label="撤销" title="撤销（⌘Z）" data-icon="undo" disabled></button>
+      <button id="redo" class="icon-button" type="button" aria-label="重做" title="重做（⇧⌘Z）" data-icon="redo" disabled></button>
+    </div>
+    <div class="top-actions">
+      <div class="panel-tools" aria-label="面板显示">
+        <button id="toggle-left" type="button" class="icon-button quiet" aria-label="切换左侧面板" aria-controls="workshop-sidebar" aria-expanded="true" title="页面、图层与组件" data-icon="sidebar"></button>
+        <button id="toggle-right" type="button" class="icon-button quiet" aria-label="切换右侧属性" aria-controls="workshop-inspector" aria-expanded="true" title="设计与交互属性" data-icon="inspector"></button>
+      </div>
+      <div class="edition-switch segments" role="group" aria-label="界面版本">
+        <button id="edition-personal" type="button" aria-pressed="true">个人版</button>
+        <button id="edition-public" type="button" aria-pressed="false">公开版</button>
+      </div>
+      <button id="mode-toggle" type="button" class="icon-button quiet" aria-label="切换明暗模式" title="切换明暗模式" data-icon="moon"></button>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <button id="toggle-flow-map" type="button" class="quiet" title="查看所有页面与弹层的跳转流程">流程总览</button>
+      <button id="open-compose-drawer" type="button" class="quiet" title="通过结构化简报或 JSON 一键生成原型">AI 生成</button>
+      <button id="refresh" type="button" class="quiet">同步改动</button>
+      <button id="save" type="button" class="quiet">保存</button>
+      <a id="preview" class="primary" target="_blank" rel="noopener">预览 <span class="ui-icon" data-icon="external-link" aria-hidden="true"></span></a>
+      <details id="export-menu">
+        <summary>导出 <span class="ui-icon" data-icon="chevron-down" aria-hidden="true"></span></summary>
+        <div class="menu">
+          <a id="html-export">独立 HTML<small>单文件内嵌图片</small></a>
+          <a id="zip-export">离线 ZIP<small>网页和图片文件</small></a>
+          <a id="project-export">可编辑工程包<small>后续可导回工坊</small></a>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar" id="workshop-sidebar" aria-label="页面、图层与组件">
+      <section class="project-section">
+        <label class="sr-only" for="projects">切换工程</label>
+        <div class="project-picker">
+          <select id="projects"></select>
+          <button id="duplicate-project" class="icon-button quiet" type="button" aria-label="复制当前工程" title="复制当前工程" data-icon="copy"></button>
+          <button id="delete-project" class="icon-button quiet danger" type="button" aria-label="删除当前工程" title="删除当前工程" data-icon="close"></button>
+        </div>
+        <div class="split project-buttons">
+          <button id="new-project" type="button">新建空白</button>
+          <button id="import" type="button">导入工程包</button>
+          <input id="import-file" type="file" accept=".zip,application/zip" hidden>
+        </div>
+      </section>
+      <section class="surfaces-section">
+        <div class="section-head">
+          <h2>页面</h2>
+          <div class="section-head-tools">
+            <button id="add-page-template" type="button" class="icon-button quiet" aria-label="从模板新建页面" title="从页面骨架新建" data-icon="chevron-down"></button>
+            <button id="add-page" class="icon-button quiet" type="button" aria-label="添加页面" title="添加空白页面" data-icon="plus"></button>
+          </div>
+        </div>
+        <div id="page-template-popover" class="page-template-popover" hidden></div>
+        <div id="pages" class="surface-list"></div>
+        <div class="section-head overlays"><h2>弹层</h2><button id="add-overlay" class="icon-button quiet" type="button" aria-label="添加弹层" title="添加弹层" data-icon="plus"></button></div>
+        <div id="overlays" class="surface-list"></div>
+      </section>
+      <div class="sidebar-tabs" role="group" aria-label="图层与组件">
+        <button id="layers-tab" type="button" aria-controls="layers-panel" aria-pressed="true">图层</button>
+        <button id="objects-tab" type="button" aria-controls="objects-panel" aria-pressed="false">对象</button>
+        <button id="library-tab" type="button" aria-controls="library-panel" aria-pressed="false">组件</button>
+      </div>
+      <section class="layers-section" id="layers-panel">
+        <div class="section-head"><h2>画板图层</h2><button id="add-layer" class="icon-button quiet" type="button" aria-label="添加图层" title="添加图层" data-icon="plus"></button></div>
+        <div id="stack-layers" aria-label="叠放图层"></div>
+        <p class="hint" id="stack-hint">选中一个图层后，插入的对象会放进该层。</p>
+      </section>
+      <section id="objects-panel" class="layers-section" hidden>
+        <div class="section-head"><h2>画板对象</h2><button id="clear-selection" class="quiet" type="button" title="取消选择">取消选择</button></div>
+        <input id="objects-search" type="search" class="sidebar-search" placeholder="过滤对象名称...">
+        <div id="layer-tree" aria-label="对象树"></div>
+        <p id="empty-layers" class="hint">添加组件后，对象会出现在这里。</p>
+      </section>
+      <section class="library-section" id="library-panel" hidden>
+        <input id="library-search" type="search" class="sidebar-search" placeholder="搜索组件、区块或常备库...">
+        <div id="personal-library" class="component-library" hidden>
+          <h2>个人常备库（跨项目）</h2>
+          <div id="personal-library-list"></div>
+        </div>
+        <div id="component-library" class="component-library" hidden>
+          <h2>链接组件</h2>
+          <div id="definition-list"></div>
+        </div>
+        <h2>基础组件</h2>
+        <div id="drag-blocks"></div>
+        <details id="patterns" class="patterns" open>
+          <summary>界面区块库 <span class="ui-icon" data-icon="chevron-down" aria-hidden="true"></span></summary>
+          <div id="pattern-categories" class="pattern-categories"></div>
+          <div class="pattern-list" id="pattern-list"></div>
+        </details>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="原型画布">
+      <div class="stage-top">
+        <div class="stage-label"><h1 id="stage-title">正在打开工程</h1><span id="stage-info"></span></div>
+        <div class="stage-actions">
+          <button id="toggle-annotations" type="button" class="quiet" aria-pressed="false" title="在画板上添加或编辑需求批注">批注</button>
+          <button id="convert-layout" type="button">启用自由布局</button>
+          <div id="device-views" class="segments" role="group" aria-label="编辑断点">
+            <button id="desktop-device" type="button" aria-pressed="true">桌面</button>
+            <button id="phone-device" type="button" aria-pressed="false" title="启用或编辑手机布局">手机</button>
+          </div>
+          <div class="master-tools" id="master-tools" hidden>
+            <select id="master-variant" aria-label="编辑组件变体"></select>
+            <button id="add-variant" type="button" aria-label="新增变体">＋变体</button>
+            <button id="leave-definition" type="button">返回页面</button>
+          </div>
+          <div id="zoom-tools" class="segments" role="group" aria-label="画布缩放">
+            <button id="zoom-out" type="button" aria-label="缩小画布" title="缩小画布">−</button>
+            <button id="zoom-reset" type="button" title="原始大小">100%</button>
+            <button id="zoom-in" type="button" aria-label="放大画布" title="放大画布">＋</button>
+            <button id="zoom-fit" type="button" class="icon-button" aria-label="适应画板" title="适应画板" data-icon="frame"></button>
+          </div>
+        </div>
+      </div>
+      <div class="stage-area"><div id="canvas"></div></div>
+      <div class="canvas-footer">
+        <span id="canvas-help">选中并拖动图层，拖边角调整大小。</span>
+        <span id="selected-count"></span>
+      </div>
+    </section>
+
+    <aside class="inspector" id="workshop-inspector" aria-label="设计与交互属性">
+      <div class="inspector-tabs" role="group" aria-label="属性类型">
+        <button id="design-tab" type="button" aria-controls="design-panel" aria-pressed="true">设计</button>
+        <button id="interaction-tab" type="button" aria-controls="interaction-panel" aria-pressed="false">交互</button>
+        <button id="wiring-tab" type="button" aria-controls="wiring-panel" aria-pressed="false">连线</button>
+      </div>
+      <div id="design-panel">
+        <section id="surface-inspector">
+          <div class="section-head"><h2 id="surface-type">画板</h2><button id="remove-surface" type="button" class="quiet danger">删除</button></div>
+          <label>名称<input id="surface-name" maxlength="120"></label>
+          <label id="variant-name-row" hidden>变体名称<input id="variant-name" maxlength="120"></label>
+          <p id="master-hint" class="hint" hidden></p>
+          <label id="layout-mode-row">布局<select id="layout-mode"><option value="free">自由画板</option><option value="flow">纵向排布</option></select></label>
+          <label id="overlay-presentation-row" hidden>弹层形态<select id="overlay-presentation"><option value="modal">居中弹窗</option><option value="drawer">右侧抽屉</option><option value="sheet">底部抽屉</option></select></label>
+          <label id="breakpoint-row">项目手机断点（最大宽度）
+            <input id="phone-breakpoint" type="number" min="120" max="4096" step="1">
+          </label>
+          <div class="fields-2" id="artboard-size">
+            <label>画板宽度<input id="artboard-width" type="number" min="120" max="4096" step="1"></label>
+            <label>画板高度<input id="artboard-height" type="number" min="120" max="4096" step="1"></label>
+          </div>
+          <div class="split presets" id="artboard-presets">
+            <button id="artboard-desktop" type="button">桌面 1280</button><button id="artboard-mobile" type="button">手机 390</button>
+          </div>
+          <label id="artboard-fill-row">画板背景<span class="color-field">
+            <input id="artboard-swatch" type="color" aria-label="选择画板背景颜色">
+            <input id="artboard-fill" maxlength="80" aria-label="画板背景颜色">
+          </span></label>
+          <div id="project-theme-tokens" class="project-theme-tokens"></div>
+          <button id="set-start" type="button">设为起始页</button>
+        </section>
+        <section id="layer-inspector" hidden>
+          <div class="section-head"><h2 id="component-kind">图层</h2><button id="remove-component" type="button" class="quiet danger">删除</button></div>
+          <label id="object-name-row">对象名称<input id="layer-name" maxlength="120" placeholder="使用组件文字"></label>
+          <div id="instance-panel" class="linked-instance" hidden>
+            <p id="instance-name"></p>
+            <label>实例变体<select id="instance-variant"></select></label>
+            <div class="split">
+              <button id="edit-master" type="button">编辑主组件</button>
+              <button id="detach-instance" type="button" class="quiet">脱离主组件</button>
+            </div>
+          </div>
+          <button id="capture-definition" class="quiet" type="button" hidden>创建主组件</button>
+          <p id="locked-hint" class="hint" hidden>这个对象或所属图层已锁定。</p>
+          <p id="layout-hint" class="hint" hidden></p>
+          <div id="single-properties">
+            <div class="fields-2" id="geometry-fields">
+              <label>X<input id="frame-x" type="number" step="any"></label>
+              <label>Y<input id="frame-y" type="number" step="any"></label>
+              <label>宽度<input id="frame-width" type="number" min="4" max="8192" step="any"></label>
+              <label>高度<input id="frame-height" type="number" min="4" max="8192" step="any"></label>
+            </div>
+            <label id="text-row"><span id="text-label">文字</span><textarea id="component-text" rows="2" maxlength="3000"></textarea></label>
+            <label id="variant-row">文字样式<select id="variant"><option value="">正文</option><option value="heading">大标题</option></select></label>
+            <div id="image-row" hidden>
+              <label>使用本地图片<input id="image-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+              <label>工程中的图片<select id="image-asset"></select></label>
+            </div>
+            <div id="icon-row" class="fields-2" hidden>
+              <label>图标<select id="icon-key"></select><div id="icon-picker-mount" class="icon-picker-mount"></div></label>
+              <label>大小<select id="icon-size"><option value="sm">小</option><option value="md">中</option><option value="lg">大</option></select></label>
+            </div>
+            <label id="shape-row" hidden>形状<select id="shape-kind"><option value="rect">矩形</option><option value="ellipse">椭圆</option></select></label>
+            <label id="input-row" hidden>占位提示<input id="input-placeholder" maxlength="300"></label>
+            <label class="checkbox-field" id="check-row" hidden><input id="check-default" type="checkbox">默认已勾选</label>
+            <div id="constraints-fields" class="fields-2" hidden>
+              <label>水平约束<select id="constraint-x"></select></label>
+              <label>垂直约束<select id="constraint-y"></select></label>
+            </div>
+            <div id="auto-layout-panel" class="auto-layout-panel" hidden>
+              <label class="checkbox-field"><input id="auto-layout-enabled" type="checkbox"> 启用自动布局</label>
+              <div id="auto-layout-fields" hidden>
+                <div class="fields-2">
+                  <label>排列方向<select id="auto-layout-direction"><option value="column">垂直排列</option><option value="row">水平排列</option></select></label>
+                  <label>间距<input id="auto-layout-gap" type="number" min="0" max="240" step="1"></label>
+                  <label>水平内边距<input id="auto-layout-padx" type="number" min="0" max="240" step="1"></label>
+                  <label>垂直内边距<input id="auto-layout-pady" type="number" min="0" max="240" step="1"></label>
+                  <label>交叉轴对齐<select id="auto-layout-align"><option value="stretch">撑满</option><option value="start">起点对齐</option><option value="center">居中</option><option value="end">终点对齐</option></select></label>
+                  <label>主轴分布<select id="auto-layout-justify"><option value="start">靠前</option><option value="center">居中</option><option value="end">靠后</option><option value="between">两端对齐</option></select></label>
+                </div>
+                <label class="checkbox-field"><input id="auto-layout-wrap" type="checkbox"> 自动换行</label>
+              </div>
+            </div>
+            <label class="checkbox-field" id="layout-grow-row" hidden><input id="layout-grow" type="checkbox"> 撑满容器剩余空间</label>
+            <details id="hover-style-panel" class="hover-style-panel" hidden>
+              <summary>悬停态样式 <span class="ui-icon" data-icon="chevron-down" aria-hidden="true"></span></summary>
+              <div class="fields-2 hover-style-fields">
+                <label>悬停填充<input id="hover-bg" maxlength="80" placeholder="#eaf2ed"></label>
+                <label>悬停文字色<input id="hover-color" maxlength="80" placeholder="#1e2622"></label>
+                <label>悬停描边色<input id="hover-border" maxlength="80" placeholder="#245e4a"></label>
+                <label>悬停透明度<input id="hover-opacity" maxlength="10" placeholder="0.9"></label>
+              </div>
+              <button id="clear-hover-style" type="button" class="quiet">清除悬停样式</button>
+            </details>
+            <button id="reset-phone" type="button" class="quiet" hidden>清除手机覆盖</button>
+            <button id="reset-variant" type="button" class="quiet" hidden>恢复主组件属性</button>
+            <label id="object-plane-row">所在图层<select id="object-plane"></select></label>
+            <label id="parent-layer-row">上级容器<select id="parent-layer"></select></label>
+            <div class="layer-actions" role="group" aria-label="对象顺序和复制">
+              <button type="button" id="move-front">置顶</button><button type="button" id="move-forward">前移</button>
+              <button type="button" id="move-backward">后移</button><button type="button" id="move-back">置底</button>
+              <button type="button" id="duplicate" title="复制（⌘D）">复制</button>
+              <button type="button" id="ungroup">解散容器</button>
+            </div>
+          </div>
+        </section>
+        <section id="multi-inspector" hidden>
+          <div class="section-head"><h2 id="multi-title">多选</h2><button id="remove-multiple" type="button" class="quiet danger">删除</button></div>
+          <p id="multi-hint" class="hint"></p>
+          <div id="alignment-tools">
+            <div class="align-buttons" role="group" aria-label="对齐图层">
+              <button data-align="left" type="button">左对齐</button><button data-align="hcenter" type="button">水平居中</button><button data-align="right" type="button">右对齐</button>
+              <button data-align="top" type="button">顶对齐</button><button data-align="vcenter" type="button">垂直居中</button><button data-align="bottom" type="button">底对齐</button>
+            </div>
+            <div class="split presets">
+              <button id="distribute-x" type="button">水平等距</button><button id="distribute-y" type="button">垂直等距</button>
+            </div>
+          </div>
+          <div class="split presets">
+            <button id="group-selected" type="button" title="成组（⌘G）">成组</button><button id="duplicate-multiple" type="button">复制</button>
+          </div>
+          <label id="multi-plane-row" hidden>移到图层<select id="multi-plane"></select></label>
+        </section>
+        <div id="styles-wrap" hidden><div id="tokens-panel" class="tokens-panel"></div><div id="native-styles"></div></div>
+      </div>
+      <div id="interaction-panel" hidden>
+        <section id="interaction" hidden>
+          <h2>点击时</h2>
+          <label>动作<select id="action-kind">
+            <option value="">无动作</option>
+            <option value="navigate">跳转页面</option>
+            <option value="openOverlay">开弹层</option>
+            <option value="back">返回上页</option>
+            <option value="closeOverlay">关闭当前弹层</option>
+            <option value="setVariant">切换组件变体</option>
+            <option value="showToast">弹出轻量提示</option>
+          </select></label>
+          <label id="target-row" hidden>目标<select id="target"></select></label>
+          <div id="variant-target-row" hidden>
+            <label>目标实例<select id="variant-target"></select></label>
+            <label>切换到变体<select id="variant-choice"></select></label>
+          </div>
+          <div id="toast-row" hidden>
+            <label>提示文字<input id="toast-message" maxlength="160" placeholder="例如：已保存设置"></label>
+            <label>提示样式<select id="toast-tone"><option value="neutral">中性提示</option><option value="success">成功</option><option value="warning">警示</option></select></label>
+          </div>
+          <p class="hint" id="action-hint"></p>
+        </section>
+        <section id="interaction-empty"><p class="hint">选中按钮、卡片、容器、图标或文字来设置点击动作。</p></section>
+      </div>
+      <div id="wiring-panel" hidden>
+        <section class="wiring-guide">
+          <p id="wiring-hint" class="hint">从按钮旁的圆点拖到目标画板。</p>
+        </section>
+        <div id="wiring-targets"></div>
+        <section id="wiring-detail" hidden>
+          <div class="wiring-selection">
+            <strong id="wiring-source"></strong>
+            <span id="wiring-action"></span>
+            <button id="wiring-clear" class="quiet" type="button" hidden>断开连线</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+    <div id="wiring-overlay" hidden>
+      <svg id="wiring-lines" aria-hidden="true"></svg>
+      <div id="wiring-ports"></div>
+    </div>
+  </main>
+
+  <div id="canvas-context-menu" class="canvas-context-menu" role="menu" aria-labelledby="canvas-context-title" tabindex="-1" hidden></div>
+
+  <footer class="statusbar">
+    <span id="status" role="status" aria-live="polite">正在载入</span>
+    <div class="status-actions">
+      <button id="run-audit" type="button" class="quiet" aria-expanded="false" aria-controls="audit-popover" title="检查画板越界、裁切与可达性">体检</button>
+      <button id="copy-ai-context" type="button" class="quiet" title="复制当前画板、选中对象和工坊工程版本给 AI" disabled>复制给 AI</button>
+      <span id="revision"></span>
+    </div>
+  </footer>
+  <div id="audit-popover" class="audit-popover" role="dialog" aria-label="原型体检结果" hidden></div>
+  <div id="template-modal" class="ws-modal-backdrop" hidden></div>
+  <div id="flow-map-modal" class="ws-modal-backdrop" hidden></div>
+  <div id="compose-drawer" class="compose-drawer-backdrop" hidden></div>
+  <script src="/grapes.min.js"></script>
+  <script type="module" src="/editor.js"></script>
+</body>
+</html>
