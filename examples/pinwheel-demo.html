@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN" data-ws-device="auto" data-ws-layout="desktop" data-ws-pins="off" data-workshop-revision="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>纸风车体验课</title><style>* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #111827; background: #ffffff; }
+body { margin: 0; }
+button, input { font: inherit; }
+.ws-content { width: min(100%, 750px); margin: 0 auto; padding: clamp(20px, 5vw, 48px); display: flow-root; min-height: 100%; overflow-wrap: anywhere; }
+.ws-content > * { margin: 0 0 14px; }
+.ws-page[hidden] { display: none; }
+.ws-page-title { font-size: 15px; font-weight: 600; color: #52525b; margin: 0 0 24px; }
+.ws-text { font-size: 16px; line-height: 1.65; white-space: pre-wrap; }
+.ws-heading { font-size: clamp(27px, 5vw, 48px); font-weight: 720; line-height: 1.16; letter-spacing: -.045em; white-space: pre-wrap; }
+.ws-card { padding: 22px; min-height: 65px; border: 1px solid #e4e4e7; background: #fafafa; border-radius: 12px; white-space: pre-wrap; line-height: 1.55; }
+.ws-button { display: table; max-width: 100%; white-space: pre-wrap; color: #fff; background: #18181b; cursor: pointer; padding: 11px 18px; border: 1px solid #18181b; border-radius: 8px; font-weight: 650; }
+.ws-button:hover { background: #27272a; }
+.ws-image { display: block; width: min(100%, 540px); max-height: 390px; height: auto; object-fit: cover; border-radius: 12px; }
+.ws-placeholder { background: #f4f4f5; border: 1px dashed #a1a1aa; padding: 32px; color: #52525b; border-radius: 10px; }
+.ws-check { display: flex; align-items: center; gap: 10px; width: fit-content; }
+.ws-check input { accent-color: #18181b; width: 18px; height: 18px; }
+.ws-overlay { width: min(480px, calc(100% - 32px)); max-height: calc(100% - 32px); border: 1px solid #e4e4e7; border-radius: 16px; background: #ffffff; color: #111827; padding: 0; box-shadow: 0 20px 60px rgba(9, 9, 11, 0.22); }
+.ws-overlay::backdrop { background: rgba(9, 9, 11, 0.42); }
+.ws-overlay[data-presentation="drawer"] {
+  margin: 0 0 0 auto; width: min(var(--ws-dialog-width, 440px), calc(100% - 16px)); height: 100dvh; max-height: 100dvh;
+  border-radius: 16px 0 0 16px; border-right: 0; animation: ws-drawer-in .18s ease-out;
+}
+.ws-overlay[data-presentation="sheet"] {
+  margin: auto auto 0; width: min(var(--ws-dialog-width, 520px), 100%); max-height: 88dvh;
+  border-radius: 20px 20px 0 0; border-bottom: 0; animation: ws-sheet-in .18s ease-out;
+}
+@keyframes ws-drawer-in { from { transform: translateX(28px); opacity: .7; } to { transform: none; opacity: 1; } }
+@keyframes ws-sheet-in { from { transform: translateY(24px); opacity: .7; } to { transform: none; opacity: 1; } }
+html:has(.ws-overlay[open]) { overflow: hidden; }
+
+.ws-icon { display: grid; place-items: center; width: fit-content; padding: 7px; color: #18181b; }
+.ws-icon svg { display: block; width: var(--icon-size); height: var(--icon-size); pointer-events: none; }
+.ws-icon-sm { --icon-size: 18px; }
+.ws-icon-md { --icon-size: 27px; }
+.ws-icon-lg { --icon-size: 40px; }
+
+[data-ws-empty=true]::after {
+  display: grid;
+  place-items: center;
+  margin-top: 16px;
+  min-height: 110px;
+  padding: 16px;
+  border: 1px dashed #d4d4d8;
+  border-radius: 10px;
+  color: #71717a;
+  text-align: center;
+  content: '从左侧拖入组件，或点组件插入';
+  pointer-events: none;
+}
+
+.ws-page { min-height: 100vh; }
+.ws-page-free { overflow: clip; }
+.ws-viewport {
+  position: relative; width: min(100%, var(--ws-width)); height: var(--ws-height);
+  margin: 0 auto; overflow: hidden;
+}
+.ws-artboard {
+  position: relative; width: var(--ws-width); height: var(--ws-height); overflow: hidden;
+  transform: scale(var(--ws-scale, 1)); transform-origin: top left;
+  overflow-wrap: anywhere; isolation: isolate;
+}
+.ws-artboard [data-component],
+.ws-artboard [data-ws-item] { margin: 0; min-width: 0; min-height: 0; max-width: none; max-height: none; }
+.ws-artboard .ws-button { display: block; overflow: hidden; }
+.ws-artboard .ws-image { max-height: none; }
+.ws-artboard .ws-check { width: auto; }
+.ws-artboard .ws-text, .ws-artboard .ws-heading, .ws-artboard .ws-card { overflow: hidden; }
+.ws-artboard .ws-heading { font-size: 40px; }
+.ws-screen-reader { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+.ws-overlay-free { width: min(var(--ws-dialog-width), calc(100% - 24px)); }
+.ws-group { display: flow-root; position: relative; }
+.ws-group > * { margin: 0 0 14px; }
+.ws-artboard .ws-group > * { margin: 0; }
+.ws-shape { width: 144px; height: 104px; background-color: #e4e4e7; }
+.ws-ellipse { border-radius: 50%; }
+.ws-input {
+  display: block; width: 240px; max-width: 100%; height: 44px; padding: 9px 12px;
+  border: 1px solid #d4d4d8; border-radius: 8px; color: #111827; background: #fff;
+}
+[data-ws-item="group"]:not([data-ws-locked]):empty { outline: 1px dashed rgba(113, 113, 122, 0.36); outline-offset: -1px; }
+[data-ws-item="group"]:not([data-ws-locked]):hover { outline: 1px dashed rgba(82, 82, 91, 0.45); outline-offset: -1px; }
+[data-ws-item="group"][data-ws-auto-layout="true"]:not([data-ws-locked]):hover { outline: 1px dashed rgba(24, 24, 27, 0.65); outline-offset: -1px; }
+[data-ws-item="input"] { pointer-events: none; }
+.ws-context-pick [data-ws-id] { pointer-events: auto !important; }
+.ws-artboard[data-ws-empty=true]::after { margin: 24px; }
+.ws-edit-link {
+  position: fixed; z-index: 5; right: 14px; bottom: 14px; display: inline-flex;
+  padding: 8px 12px; border: 1px solid #e4e4e7; border-radius: 8px;
+  color: #18181b; background: #ffffff; text-decoration: none; font-size: 13px;
+}
+
+.ws-instance { position: relative; display: block; min-width: 0; max-width: 100%; overflow: clip; isolation: isolate; }
+.ws-artboard .ws-instance { max-width: none; }
+.ws-instance [data-symbol-part] { margin: 0; min-width: 0; min-height: 0; max-width: none; max-height: none; }
+.ws-variant-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ws-variant-layer[hidden] { display: none !important; }
+.ws-clickable { cursor: pointer; transition: transform .14s ease, filter .14s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease; }
+.ws-clickable:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }
+.ws-toast {
+  position: fixed; z-index: 9999; left: 50%; bottom: 28px; max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 560; line-height: 1.4;
+  color: #ffffff; background: #18181b; box-shadow: 0 12px 30px rgba(9, 9, 11, 0.25);
+  transform: translateX(-50%) translateY(10px); opacity: 0; pointer-events: none;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.ws-toast[data-open="true"] { opacity: 1; transform: translateX(-50%) translateY(0); }
+.ws-toast[data-tone="success"] { background: #166534; color: #f6fbf8; }
+.ws-toast[data-tone="warning"] { background: #92400e; color: #fffaf0; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-clickable, .ws-toast, .ws-overlay { transition: none !important; animation: none !important; }
+}
+.ws-preview-tools {
+  position: fixed; z-index: 200; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 3px;
+  padding: 4px; border: 1px solid #e4e4e7; background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+  border-radius: 10px; box-shadow: 0 8px 24px rgba(9, 9, 11, 0.12); font-size: 12px;
+}
+.ws-preview-tools a, .ws-preview-tools button {
+  padding: 5px 8px; border-radius: 6px; color: #18181b; background: transparent; border: 0;
+  text-decoration: none; cursor: pointer; font: inherit;
+}
+.ws-preview-tools a:hover, .ws-preview-tools button:hover { background: #f4f4f5; }
+.ws-preview-tools a[aria-current="page"], .ws-preview-tools button[aria-pressed="true"] {
+  background: #18181b; color: #ffffff; font-weight: 620;
+}
+.ws-preview-select {
+  max-width: 136px; padding: 4px 6px; border: 1px solid #e4e4e7; border-radius: 6px;
+  background: #fafafa; color: #18181b; font: inherit; font-size: 12px;
+}
+html[data-ws-device="phone"] .ws-page-free { padding: 24px 0 64px; background: #f1f1f3 !important; }
+html[data-ws-device="phone"] .ws-page-free > .ws-viewport {
+  border: 1px solid #d4d4d8; border-radius: 26px; box-shadow: 0 18px 50px rgba(9, 9, 11, 0.14);
+}
+.ws-hotspot-pulse {
+  outline: 2px solid #2563eb !important; outline-offset: 3px !important;
+  box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.2) !important;
+}
+.ws-pin-layer { position: absolute; inset: 0; pointer-events: none; z-index: 40; display: none; }
+html[data-ws-pins="on"] .ws-pin-layer { display: block; }
+.ws-pin-item { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; }
+.ws-pin {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid #ffffff;
+  background: #18181b; color: #ffffff; font: 700 11px/1 inherit; cursor: pointer;
+  display: grid; place-items: center; box-shadow: 0 4px 12px rgba(9, 9, 11, 0.25);
+}
+.ws-pin-bubble {
+  position: absolute; left: 28px; top: -4px; width: 220px; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid #e4e4e7; background: #ffffff; color: #111111;
+  box-shadow: 0 10px 28px rgba(9, 9, 11, 0.16); font-size: 12px; line-height: 1.45; z-index: 50;
+}
+.ws-pin-bubble strong { display: block; font-size: 12.5px; margin-bottom: 4px; }
+.ws-pin-bubble p { margin: 0; color: #52525b; white-space: pre-wrap; }
+[data-ws-symbol-part], [data-ws-symbol-part] * { pointer-events: none !important; }
+.ws-snap-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.ws-snap-line { position: absolute; background: #18181b; opacity: 0.72; }
+.ws-snap-line-x { width: 1px; }
+.ws-snap-line-y { height: 1px; }
+.ws-marquee {
+  position: fixed; z-index: 9998; pointer-events: none; display: none;
+  border: 1.5px solid #18181b; background: rgba(24, 24, 27, 0.08);
+}
+html.ws-pan-ready, html.ws-pan-ready * { cursor: grab !important; }
+html.ws-panning, html.ws-panning * { cursor: grabbing !important; }
+.ws-inline-editor {
+  position: fixed; z-index: 10000; box-sizing: border-box; margin: 0; resize: none;
+  border: 2px solid #18181b; outline: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  overflow: auto;
+}
+
+html[data-ws-layout="desktop"] [data-surface="home"] {background-color:#f6f5ed}
+html[data-ws-layout="desktop"] [data-surface="home"] > .ws-viewport {--ws-width:1200px;--ws-height:687px}
+html[data-ws-layout="desktop"] [data-surface="home"] .ws-artboard {background-color:#f6f5ed}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero"] {position:absolute;left:66px;top:84px;width:1068px;height:260px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1"] {position:absolute;left:66px;top:382px;width:1068px;height:251px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-nav-shell"] {position:absolute;left:0px;top:0px;width:1200px;height:60px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-copy"] {position:absolute;left:0px;top:31px;width:579px;height:198px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-visual"] {background-color:#bad0bd;border-radius:22px;overflow:hidden;position:absolute;left:619px;top:0px;width:449px;height:260px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-eyebrow"] {color:#286552;font-size:13px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.07em;position:absolute;left:0px;top:0px;width:579px;height:23px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-title"] {color:#202d26;font-size:44px;font-weight:720;line-height:1.12;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:-0.036em;position:absolute;left:0px;top:37px;width:579px;height:54px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-summary"] {color:#52675b;font-size:17px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:103px;width:579px;height:31px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-action-1"] {background-color:#286552;color:#ffffff;border-width:1px;border-style:solid;border-color:#286552;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:0px;top:152px;width:124px;height:46px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-disc"] {background-color:#286552;border-radius:50%;position:absolute;left:180px;top:39px;width:156px;height:156px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-light"] {background-color:#dddab9;border-radius:50%;opacity:0.9;position:absolute;left:108px;top:88px;width:119px;height:119px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-arc"] {background-color:transparent;border-radius:50%;border-width:1px;border-style:solid;border-color:#fffdf6;opacity:0.72;position:absolute;left:175px;top:29px;width:170px;height:170px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-line"] {background-color:#286552;border-radius:2px;opacity:0.7;position:absolute;left:22px;top:230px;width:81px;height:4px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-hero-icon"] {color:#202d26;position:absolute;left:396px;top:13px;width:42px;height:42px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-rule"] {background-color:#d8ded3;border-radius:0px;opacity:0.50;position:absolute;left:0px;top:0px;width:1068px;height:4px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-title"] {color:#202d26;font-size:30px;font-weight:690;line-height:1.2;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:0px;position:absolute;left:0px;top:24px;width:1068px;height:40px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-1"] {background-color:#fffdf6;border-radius:16px;border-color:#d8ded3;border-style:solid;border-width:1px;position:absolute;left:0px;top:80px;width:345px;height:155px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-2"] {background-color:#fffdf6;border-radius:16px;border-color:#d8ded3;border-style:solid;border-width:1px;position:absolute;left:361px;top:80px;width:345px;height:155px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-3"] {background-color:#fffdf6;border-radius:16px;border-color:#d8ded3;border-style:solid;border-width:1px;position:absolute;left:722px;top:80px;width:345px;height:155px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-1-eyebrow"] {color:#286552;font-size:12px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.048em;position:absolute;left:19px;top:19px;width:305px;height:21px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-1-title"] {color:#202d26;font-size:22px;font-weight:700;line-height:1.24;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:19px;top:48px;width:305px;height:32px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-1-body"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:19px;top:87px;width:305px;height:28px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-2-eyebrow"] {color:#286552;font-size:12px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.048em;position:absolute;left:19px;top:19px;width:305px;height:21px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-2-title"] {color:#202d26;font-size:22px;font-weight:700;line-height:1.24;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:19px;top:48px;width:305px;height:32px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-2-body"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:19px;top:87px;width:305px;height:28px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-3-eyebrow"] {color:#286552;font-size:12px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.048em;position:absolute;left:19px;top:19px;width:305px;height:21px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-3-title"] {color:#202d26;font-size:22px;font-weight:700;line-height:1.24;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:19px;top:48px;width:305px;height:32px}
+html[data-ws-layout="desktop"] [data-surface="home"] [data-component="home-section-1-card-3-body"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:19px;top:87px;width:305px;height:51px}
+html[data-ws-layout="phone"] [data-surface="home"] {background-color:#f6f5ed}
+html[data-ws-layout="phone"] [data-surface="home"] > .ws-viewport {--ws-width:390px;--ws-height:927px}
+html[data-ws-layout="phone"] [data-surface="home"] .ws-artboard {background-color:#f6f5ed}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero"] {position:absolute;left:24px;top:72px;width:342px;height:463px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1"] {position:absolute;left:24px;top:557px;width:342px;height:340px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-nav-shell"] {position:absolute;left:0px;top:0px;width:390px;height:54px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-copy"] {position:absolute;left:0px;top:0px;width:342px;height:241px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-visual"] {background-color:#bad0bd;border-radius:22px;overflow:hidden;position:absolute;left:0px;top:263px;width:342px;height:200px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-eyebrow"] {color:#286552;font-size:13px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.07em;position:absolute;left:0px;top:0px;width:342px;height:23px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-title"] {color:#202d26;font-size:36px;font-weight:720;line-height:1.12;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:-0.036em;position:absolute;left:0px;top:33px;width:342px;height:85px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-summary"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:130px;width:342px;height:51px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-action-1"] {background-color:#286552;color:#ffffff;border-width:1px;border-style:solid;border-color:#286552;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:0px;top:195px;width:124px;height:46px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-disc"] {background-color:#286552;border-radius:50%;position:absolute;left:137px;top:30px;width:120px;height:120px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-light"] {background-color:#dddab9;border-radius:50%;opacity:0.9;position:absolute;left:82px;top:68px;width:91px;height:91px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-arc"] {background-color:transparent;border-radius:50%;border-width:1px;border-style:solid;border-color:#fffdf6;opacity:0.72;position:absolute;left:133px;top:22px;width:134px;height:134px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-line"] {background-color:#286552;border-radius:2px;opacity:0.7;position:absolute;left:22px;top:170px;width:62px;height:4px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-hero-icon"] {color:#202d26;position:absolute;left:289px;top:13px;width:42px;height:42px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-rule"] {background-color:#d8ded3;border-radius:0px;opacity:0.50;position:absolute;left:0px;top:0px;width:342px;height:4px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-title"] {color:#202d26;font-size:24px;font-weight:690;line-height:1.2;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:0px;position:absolute;left:0px;top:19px;width:342px;height:33px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-1"] {background-color:#fffdf6;border-radius:16px;border-color:#d8ded3;border-style:solid;border-width:1px;position:absolute;left:0px;top:68px;width:342px;height:76px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-2"] {background-color:#fffdf6;border-radius:16px;border-color:#d8ded3;border-style:solid;border-width:1px;position:absolute;left:0px;top:152px;width:342px;height:76px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-3"] {background-color:#fffdf6;border-radius:16px;border-color:#d8ded3;border-style:solid;border-width:1px;position:absolute;left:0px;top:236px;width:342px;height:96px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-1-eyebrow"] {color:#286552;font-size:12px;font-weight:680;line-height:1.35;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:13px;top:16px;width:58px;height:21px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-1-title"] {color:#202d26;font-size:18px;font-weight:700;line-height:1.24;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:78px;top:13px;width:250px;height:27px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-1-body"] {color:#52675b;font-size:14px;font-weight:400;line-height:1.42;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:78px;top:42px;width:250px;height:24px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-2-eyebrow"] {color:#286552;font-size:12px;font-weight:680;line-height:1.35;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:13px;top:16px;width:58px;height:21px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-2-title"] {color:#202d26;font-size:18px;font-weight:700;line-height:1.24;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:78px;top:13px;width:250px;height:27px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-2-body"] {color:#52675b;font-size:14px;font-weight:400;line-height:1.42;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:78px;top:42px;width:250px;height:24px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-3-eyebrow"] {color:#286552;font-size:12px;font-weight:680;line-height:1.35;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:13px;top:16px;width:58px;height:21px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-3-title"] {color:#202d26;font-size:18px;font-weight:700;line-height:1.24;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:78px;top:13px;width:250px;height:27px}
+html[data-ws-layout="phone"] [data-surface="home"] [data-component="home-section-1-card-3-body"] {color:#52675b;font-size:14px;font-weight:400;line-height:1.42;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0px;position:absolute;left:78px;top:42px;width:250px;height:44px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] {background-color:#f6f5ed}
+html[data-ws-layout="desktop"] [data-surface="sessions"] > .ws-viewport {--ws-width:1200px;--ws-height:606px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] .ws-artboard {background-color:#f6f5ed}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero"] {position:absolute;left:66px;top:84px;width:1068px;height:260px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-section-1"] {position:absolute;left:66px;top:382px;width:1068px;height:64px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-nav-shell"] {position:absolute;left:0px;top:0px;width:1200px;height:60px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-copy"] {position:absolute;left:0px;top:31px;width:579px;height:198px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-visual"] {background-color:#bad0bd;border-radius:22px;overflow:hidden;position:absolute;left:619px;top:0px;width:449px;height:260px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-eyebrow"] {color:#286552;font-size:13px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.07em;position:absolute;left:0px;top:0px;width:579px;height:23px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-title"] {color:#202d26;font-size:44px;font-weight:720;line-height:1.12;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:-0.036em;position:absolute;left:0px;top:37px;width:579px;height:54px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-summary"] {color:#52675b;font-size:17px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:103px;width:579px;height:31px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-action-1"] {background-color:#286552;color:#ffffff;border-width:1px;border-style:solid;border-color:#286552;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:0px;top:152px;width:124px;height:46px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-action-2"] {background-color:#fffdf6;color:#202d26;border-width:1px;border-style:solid;border-color:#d8ded3;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:134px;top:152px;width:124px;height:46px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-disc"] {background-color:#286552;border-radius:50%;position:absolute;left:180px;top:39px;width:156px;height:156px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-light"] {background-color:#dddab9;border-radius:50%;opacity:0.9;position:absolute;left:108px;top:88px;width:119px;height:119px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-arc"] {background-color:transparent;border-radius:50%;border-width:1px;border-style:solid;border-color:#fffdf6;opacity:0.72;position:absolute;left:175px;top:29px;width:170px;height:170px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-line"] {background-color:#286552;border-radius:2px;opacity:0.7;position:absolute;left:22px;top:230px;width:81px;height:4px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-hero-icon"] {color:#202d26;position:absolute;left:396px;top:13px;width:42px;height:42px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-section-1-rule"] {background-color:#d8ded3;border-radius:0px;opacity:0.50;position:absolute;left:0px;top:0px;width:1068px;height:4px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-section-1-title"] {color:#202d26;font-size:30px;font-weight:690;line-height:1.2;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:0px;position:absolute;left:0px;top:24px;width:333px;height:40px}
+html[data-ws-layout="desktop"] [data-surface="sessions"] [data-component="sessions-section-1-body"] {color:#52675b;font-size:17px;font-weight:400;line-height:1.52;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:363px;top:24px;width:705px;height:30px}
+html[data-ws-layout="phone"] [data-surface="sessions"] {background-color:#f6f5ed}
+html[data-ws-layout="phone"] [data-surface="sessions"] > .ws-viewport {--ws-width:390px;--ws-height:648px}
+html[data-ws-layout="phone"] [data-surface="sessions"] .ws-artboard {background-color:#f6f5ed}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero"] {position:absolute;left:24px;top:72px;width:342px;height:400px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-section-1"] {position:absolute;left:24px;top:494px;width:342px;height:124px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-nav-shell"] {position:absolute;left:0px;top:0px;width:390px;height:54px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-copy"] {position:absolute;left:0px;top:0px;width:342px;height:178px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-visual"] {background-color:#bad0bd;border-radius:22px;overflow:hidden;position:absolute;left:0px;top:200px;width:342px;height:200px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-eyebrow"] {color:#286552;font-size:13px;font-weight:680;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;letter-spacing:0.07em;position:absolute;left:0px;top:0px;width:342px;height:23px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-title"] {color:#202d26;font-size:36px;font-weight:720;line-height:1.12;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:-0.036em;position:absolute;left:0px;top:33px;width:342px;height:45px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-summary"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:90px;width:342px;height:28px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-action-1"] {background-color:#286552;color:#ffffff;border-width:1px;border-style:solid;border-color:#286552;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:0px;top:132px;width:124px;height:46px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-action-2"] {background-color:#fffdf6;color:#202d26;border-width:1px;border-style:solid;border-color:#d8ded3;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:134px;top:132px;width:124px;height:46px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-disc"] {background-color:#286552;border-radius:50%;position:absolute;left:137px;top:30px;width:120px;height:120px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-light"] {background-color:#dddab9;border-radius:50%;opacity:0.9;position:absolute;left:82px;top:68px;width:91px;height:91px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-arc"] {background-color:transparent;border-radius:50%;border-width:1px;border-style:solid;border-color:#fffdf6;opacity:0.72;position:absolute;left:133px;top:22px;width:134px;height:134px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-line"] {background-color:#286552;border-radius:2px;opacity:0.7;position:absolute;left:22px;top:170px;width:62px;height:4px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-hero-icon"] {color:#202d26;position:absolute;left:289px;top:13px;width:42px;height:42px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-section-1-rule"] {background-color:#d8ded3;border-radius:0px;opacity:0.50;position:absolute;left:0px;top:0px;width:342px;height:4px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-section-1-title"] {color:#202d26;font-size:24px;font-weight:690;line-height:1.2;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:0px;position:absolute;left:0px;top:19px;width:342px;height:33px}
+html[data-ws-layout="phone"] [data-surface="sessions"] [data-component="sessions-section-1-body"] {color:#52675b;font-size:15.5px;font-weight:400;line-height:1.52;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:62px;width:342px;height:52px}
+html[data-ws-layout="desktop"] [data-surface="reserve"] {background-color:#fffdf6;--ws-dialog-width:480px}
+html[data-ws-layout="desktop"] [data-surface="reserve"] > .ws-viewport {--ws-width:480px;--ws-height:203px}
+html[data-ws-layout="desktop"] [data-surface="reserve"] .ws-artboard {background-color:#fffdf6}
+html[data-ws-layout="desktop"] [data-surface="reserve"] [data-component="reserve-overlay-rule"] {background-color:#286552;border-radius:2px;position:absolute;left:30px;top:24px;width:37px;height:4px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="reserve"] [data-component="reserve-hero"] {position:absolute;left:30px;top:43px;width:420px;height:138px;z-index:0}
+html[data-ws-layout="desktop"] [data-surface="reserve"] [data-component="reserve-hero-copy"] {position:absolute;left:0px;top:0px;width:420px;height:138px}
+html[data-ws-layout="desktop"] [data-surface="reserve"] [data-component="reserve-hero-title"] {color:#202d26;font-size:30px;font-weight:720;line-height:1.12;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:-0.036em;position:absolute;left:0px;top:0px;width:420px;height:38px}
+html[data-ws-layout="desktop"] [data-surface="reserve"] [data-component="reserve-hero-summary"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:50px;width:420px;height:28px}
+html[data-ws-layout="desktop"] [data-surface="reserve"] [data-component="reserve-hero-action-1"] {background-color:#286552;color:#ffffff;border-width:1px;border-style:solid;border-color:#286552;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:0px;top:92px;width:124px;height:46px}
+html[data-ws-layout="phone"] [data-surface="reserve"] {background-color:#fffdf6;--ws-dialog-width:348px}
+html[data-ws-layout="phone"] [data-surface="reserve"] > .ws-viewport {--ws-width:348px;--ws-height:226px}
+html[data-ws-layout="phone"] [data-surface="reserve"] .ws-artboard {background-color:#fffdf6}
+html[data-ws-layout="phone"] [data-surface="reserve"] [data-component="reserve-overlay-rule"] {background-color:#286552;border-radius:2px;position:absolute;left:22px;top:24px;width:37px;height:4px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="reserve"] [data-component="reserve-hero"] {position:absolute;left:22px;top:43px;width:304px;height:161px;z-index:0}
+html[data-ws-layout="phone"] [data-surface="reserve"] [data-component="reserve-hero-copy"] {position:absolute;left:0px;top:0px;width:304px;height:161px}
+html[data-ws-layout="phone"] [data-surface="reserve"] [data-component="reserve-hero-title"] {color:#202d26;font-size:30px;font-weight:720;line-height:1.12;font-family:Georgia, "Songti SC", "Noto Serif CJK SC", serif;letter-spacing:-0.036em;position:absolute;left:0px;top:0px;width:304px;height:38px}
+html[data-ws-layout="phone"] [data-surface="reserve"] [data-component="reserve-hero-summary"] {color:#52675b;font-size:15px;font-weight:400;line-height:1.55;font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;position:absolute;left:0px;top:50px;width:304px;height:51px}
+html[data-ws-layout="phone"] [data-surface="reserve"] [data-component="reserve-hero-action-1"] {background-color:#286552;color:#ffffff;border-width:1px;border-style:solid;border-color:#286552;border-radius:9px;font-size:15px;font-weight:650;line-height:1.22;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:13px;padding-right:13px;position:absolute;left:0px;top:115px;width:124px;height:46px}
+[data-surface="home"] [data-component="home-hero-action-1"]:hover {background-color:#235948}
+[data-surface="sessions"] [data-component="sessions-hero-action-1"]:hover {background-color:#235948}
+[data-surface="sessions"] [data-component="sessions-hero-action-2"]:hover {background-color:#e5ebda}
+[data-surface="reserve"] [data-component="reserve-hero-action-1"]:hover {background-color:#235948}
+[data-definition="nav-shell-def"][data-variant="base"] [data-symbol-part="nav-shell-def--item-1"]:hover {background-color:#e5ebda}
+[data-definition="nav-shell-def"][data-variant="base"] [data-symbol-part="nav-shell-def--item-2"]:hover {background-color:#e5ebda}
+[data-definition="nav-shell-def"][data-variant="active-sessions"] [data-symbol-part="nav-shell-def--item-1"]:hover {background-color:#e5ebda}
+[data-definition="nav-shell-def"][data-variant="active-sessions"] [data-symbol-part="nav-shell-def--item-2"]:hover {background-color:#e5ebda}</style></head>
+<body><nav class="ws-preview-tools" aria-label="预览方式">
+    <select class="ws-preview-select" data-ws-page-picker aria-label="跳转页面"><option value="home" selected>活动首页</option><option value="sessions">场次详情</option><option value="reserve">弹层 · 报名确认</option></select>
+
+    <button type="button" data-ws-hotspots aria-pressed="true" title="点击空白处闪烁提示可交互区域">热点提示</button>
+
+
+  </nav><section class="ws-page ws-page-free" id="home" data-surface="home"><div class="ws-viewport"><div class="ws-artboard"><h1 class="ws-screen-reader" data-page-title tabindex="-1">活动首页</h1><div class="ws-group" data-component="home-hero"><div class="ws-group" data-component="home-hero-copy"><p class="ws-text" data-component="home-hero-eyebrow">手作课 · 周末场</p>
+<h2 class="ws-heading" data-component="home-hero-title">做一只会转的纸风车</h2>
+<p class="ws-text" data-component="home-hero-summary">剪出四片风叶，折一折，插上木柄。留 45 分钟，把风带回家。</p>
+<button class="ws-button ws-clickable" data-component="home-hero-action-1" data-action="navigate" data-target="sessions" type="button">开始预约</button></div>
+<div class="ws-group" data-component="home-hero-visual"><div class="ws-shape ws-ellipse" data-component="home-hero-disc" aria-hidden="true"></div>
+<div class="ws-shape ws-ellipse" data-component="home-hero-light" aria-hidden="true"></div>
+<div class="ws-shape ws-ellipse" data-component="home-hero-arc" aria-hidden="true"></div>
+<div class="ws-shape" data-component="home-hero-line" aria-hidden="true"></div>
+<div class="ws-icon ws-icon-sm" data-component="home-hero-icon" role="img" aria-label="灵感"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 3.5 11.8 9l5.7 2-5.7 2-1.8 5.5L8.2 13l-5.7-2 5.7-2L10 3.5Z"/><path d="M19 3v4m-2-2h4m-2 11v4m-2-2h4"/></svg></div></div></div>
+<div class="ws-group" data-component="home-section-1"><div class="ws-shape" data-component="home-section-1-rule" aria-hidden="true"></div>
+<h2 class="ws-heading" data-component="home-section-1-title">带走什么</h2>
+<div class="ws-group" data-component="home-section-1-card-1"><p class="ws-text" data-component="home-section-1-card-1-eyebrow">01</p>
+<p class="ws-text" data-component="home-section-1-card-1-title">一只纸风车</p>
+<p class="ws-text" data-component="home-section-1-card-1-body">自选彩纸，做一只属于自己的风车。</p></div>
+<div class="ws-group" data-component="home-section-1-card-2"><p class="ws-text" data-component="home-section-1-card-2-eyebrow">02</p>
+<p class="ws-text" data-component="home-section-1-card-2-title">一张折纸图</p>
+<p class="ws-text" data-component="home-section-1-card-2-body">保留模板，回家也能再做一只。</p></div>
+<div class="ws-group" data-component="home-section-1-card-3"><p class="ws-text" data-component="home-section-1-card-3-eyebrow">03</p>
+<p class="ws-text" data-component="home-section-1-card-3-title">一次试风</p>
+<p class="ws-text" data-component="home-section-1-card-3-body">把风车带到开阔处，看看哪组叶片转得最快。</p></div></div>
+<div class="ws-instance" data-component="home-nav-shell" data-definition="nav-shell-def" data-variant="base"><div class="ws-group" data-symbol-part="nav-shell-def-root" style="background-color:#fffdf6;border-color:#d8ded3;border-style:solid;border-width:0px 0px 1px 0px;position:absolute;left:0%;top:0%;width:100%;height:100%;display:flex;flex-direction:row;gap:8px;padding-top:10px;padding-bottom:10px;padding-left:28px;padding-right:28px;align-items:center;justify-content:flex-start;flex-wrap:nowrap"><div class="ws-group" data-symbol-part="nav-shell-def--brand" style="position:relative;width:134px;height:36px;flex:0 0 auto;display:flex;flex-direction:row;gap:9px;padding-top:2px;padding-bottom:2px;padding-left:4px;padding-right:4px;align-items:center;justify-content:flex-start;flex-wrap:nowrap"><div class="ws-shape" data-symbol-part="nav-shell-def--mark" style="background-color:#286552;border-radius:7px;position:relative;width:24px;height:24px;flex:0 0 auto" aria-hidden="true"></div>
+<p class="ws-text" data-symbol-part="nav-shell-def--brand-name" style="color:#202d26;font-size:15px;font-weight:720;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif;position:relative;width:98px;height:46px;flex:1 1 0%">纸风车体验课</p></div>
+<button class="ws-button ws-clickable" data-symbol-part="nav-shell-def--item-1" data-action="navigate" data-target="home" style="background-color:#e5ebda;color:#286552;border-width:1px;border-style:solid;border-color:transparent;border-radius:9px;font-size:14px;font-weight:680;line-height:1.2;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:12px;padding-right:12px;position:relative;width:463px;height:38px;flex:1 1 0%" type="button">活动首页</button>
+<button class="ws-button ws-clickable" data-symbol-part="nav-shell-def--item-2" data-action="navigate" data-target="sessions" style="background-color:transparent;color:#52675b;border-width:1px;border-style:solid;border-color:transparent;border-radius:9px;font-size:14px;font-weight:540;line-height:1.2;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:12px;padding-right:12px;position:relative;width:463px;height:38px;flex:1 1 0%" type="button">场次详情</button></div></div></div></div></section>
+<section class="ws-page ws-page-free" id="sessions" data-surface="sessions" hidden><div class="ws-viewport"><div class="ws-artboard"><h1 class="ws-screen-reader" data-page-title tabindex="-1">场次详情</h1><div class="ws-group" data-component="sessions-hero"><div class="ws-group" data-component="sessions-hero-copy"><p class="ws-text" data-component="sessions-hero-eyebrow">单场 · 45 分钟</p>
+<h2 class="ws-heading" data-component="sessions-hero-title">周六下午场</h2>
+<p class="ws-text" data-component="sessions-hero-summary">14:00 开始，彩纸与工具已备好。</p>
+<button class="ws-button ws-clickable" data-component="sessions-hero-action-1" data-action="openOverlay" data-target="reserve" type="button">预留位置</button>
+<button class="ws-button ws-clickable" data-component="sessions-hero-action-2" data-action="back" data-target="" type="button">返回上页</button></div>
+<div class="ws-group" data-component="sessions-hero-visual"><div class="ws-shape ws-ellipse" data-component="sessions-hero-disc" aria-hidden="true"></div>
+<div class="ws-shape ws-ellipse" data-component="sessions-hero-light" aria-hidden="true"></div>
+<div class="ws-shape ws-ellipse" data-component="sessions-hero-arc" aria-hidden="true"></div>
+<div class="ws-shape" data-component="sessions-hero-line" aria-hidden="true"></div>
+<div class="ws-icon ws-icon-sm" data-component="sessions-hero-icon" role="img" aria-label="灵感"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 3.5 11.8 9l5.7 2-5.7 2-1.8 5.5L8.2 13l-5.7-2 5.7-2L10 3.5Z"/><path d="M19 3v4m-2-2h4m-2 11v4m-2-2h4"/></svg></div></div></div>
+<div class="ws-group" data-component="sessions-section-1"><div class="ws-shape" data-component="sessions-section-1-rule" aria-hidden="true"></div>
+<h2 class="ws-heading" data-component="sessions-section-1-title">入场以后</h2>
+<p class="ws-text" data-component="sessions-section-1-body">挑好彩纸，跟着桌上的折纸图做第一片风叶。</p></div>
+<div class="ws-instance" data-component="sessions-nav-shell" data-definition="nav-shell-def" data-variant="active-sessions"><div class="ws-group" data-symbol-part="nav-shell-def-root" style="background-color:#fffdf6;border-color:#d8ded3;border-style:solid;border-width:0px 0px 1px 0px;position:absolute;left:0%;top:0%;width:100%;height:100%;display:flex;flex-direction:row;gap:8px;padding-top:10px;padding-bottom:10px;padding-left:28px;padding-right:28px;align-items:center;justify-content:flex-start;flex-wrap:nowrap"><div class="ws-group" data-symbol-part="nav-shell-def--brand" style="position:relative;width:134px;height:36px;flex:0 0 auto;display:flex;flex-direction:row;gap:9px;padding-top:2px;padding-bottom:2px;padding-left:4px;padding-right:4px;align-items:center;justify-content:flex-start;flex-wrap:nowrap"><div class="ws-shape" data-symbol-part="nav-shell-def--mark" style="background-color:#286552;border-radius:7px;position:relative;width:24px;height:24px;flex:0 0 auto" aria-hidden="true"></div>
+<p class="ws-text" data-symbol-part="nav-shell-def--brand-name" style="color:#202d26;font-size:15px;font-weight:720;line-height:1.4;font-family:-apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif;position:relative;width:98px;height:46px;flex:1 1 0%">纸风车体验课</p></div>
+<button class="ws-button ws-clickable" data-symbol-part="nav-shell-def--item-1" data-action="navigate" data-target="home" style="background-color:transparent;color:#52675b;border-width:1px;border-style:solid;border-color:transparent;border-radius:9px;font-size:14px;font-weight:540;line-height:1.2;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:12px;padding-right:12px;position:relative;width:463px;height:38px;flex:1 1 0%" type="button">活动首页</button>
+<button class="ws-button ws-clickable" data-symbol-part="nav-shell-def--item-2" data-action="navigate" data-target="sessions" style="background-color:#e5ebda;color:#286552;border-width:1px;border-style:solid;border-color:transparent;border-radius:9px;font-size:14px;font-weight:680;line-height:1.2;text-align:center;padding-top:7px;padding-bottom:7px;padding-left:12px;padding-right:12px;position:relative;width:463px;height:38px;flex:1 1 0%" type="button">场次详情</button></div></div></div></div></section>
+<dialog class="ws-overlay ws-overlay-free" id="reserve" data-surface="reserve" data-presentation="modal" aria-label="报名确认"><div class="ws-viewport"><div class="ws-artboard"><h2 class="ws-screen-reader" data-page-title tabindex="-1">报名确认</h2><div class="ws-shape" data-component="reserve-overlay-rule" aria-hidden="true"></div>
+<div class="ws-group" data-component="reserve-hero"><div class="ws-group" data-component="reserve-hero-copy"><h3 class="ws-heading" data-component="reserve-hero-title">确认预留位置</h3>
+<p class="ws-text" data-component="reserve-hero-summary">周六 14:00 · 纸风车体验课。此页面为虚构演示。</p>
+<button class="ws-button ws-clickable" data-component="reserve-hero-action-1" data-action="closeOverlay" data-target="" type="button">完成</button></div></div></div></div></dialog>
+<script>
+const pages = new Map([...document.querySelectorAll('.ws-page')].map(el => [el.id, el]));
+const overlays = new Map([...document.querySelectorAll('dialog')].map(el => [el.id, el]));
+const stack = [];
+let page = document.querySelector('.ws-page:not([hidden])');
+let toastEl;
+let toastTimer;
+let hotspotsEnabled = true;
+let hotspotTimer;
+let openPinPopover = null;
+
+function showToast(message, tone) {
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.className = 'ws-toast';
+    toastEl.setAttribute('role', 'status');
+    toastEl.setAttribute('aria-live', 'polite');
+    document.body.append(toastEl);
+  }
+  toastEl.textContent = message;
+  toastEl.dataset.tone = tone || 'neutral';
+  toastEl.hidden = false;
+  toastEl.dataset.open = 'true';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.dataset.open = 'false'; toastEl.hidden = true; }, 2400);
+}
+function closePinBubble() {
+  if (openPinPopover) {
+    openPinPopover.hidden = true;
+    openPinPopover = null;
+  }
+}
+function pulseHotspots() {
+  if (!hotspotsEnabled) return;
+  const targets = [...document.querySelectorAll('.ws-page:not([hidden]) [data-action], dialog[open] [data-action]')];
+  if (!targets.length) return;
+  targets.forEach(el => el.classList.add('ws-hotspot-pulse'));
+  clearTimeout(hotspotTimer);
+  hotspotTimer = setTimeout(() => targets.forEach(el => el.classList.remove('ws-hotspot-pulse')), 700);
+}
+function fit(viewport) {
+  const width = viewport.clientWidth;
+  if (!width) return;
+  const css = getComputedStyle(viewport);
+  const basis = Number.parseFloat(css.getPropertyValue('--ws-width'));
+  const height = Number.parseFloat(css.getPropertyValue('--ws-height'));
+  if (!basis || !height) return;
+  const scale = Math.min(1, width / basis);
+  viewport.firstElementChild.style.setProperty('--ws-scale', scale);
+  viewport.style.height = (height * scale) + 'px';
+}
+const viewports = [...document.querySelectorAll('.ws-viewport')];
+const media = matchMedia('(max-width: 600px)');
+const updateDevice = () => {
+  const root = document.documentElement;
+  const device = root.dataset.wsDevice;
+  root.dataset.wsLayout = device === 'auto' ? (media.matches ? 'phone' : 'desktop') : device;
+  viewports.forEach(fit);
+};
+const observer = new ResizeObserver(entries => entries.forEach(entry => fit(entry.target)));
+viewports.forEach(viewport => observer.observe(viewport));
+media.addEventListener('change', updateDevice);
+updateDevice();
+const initialOverlay = overlays.get(null);
+if (initialOverlay) {
+  initialOverlay.showModal();
+  const viewport = initialOverlay.querySelector('.ws-viewport');
+  if (viewport) fit(viewport);
+}
+const pagePicker = document.querySelector('[data-ws-page-picker]');
+function syncPagePicker() {
+  if (pagePicker && page) pagePicker.value = page.id;
+}
+function show(next) {
+  if (!next || next === page) return;
+  closePinBubble();
+  page.hidden = true;
+  next.hidden = false;
+  page = next;
+  syncPagePicker();
+  const viewport = page.querySelector('.ws-viewport');
+  if (viewport) fit(viewport);
+  page.querySelector('[data-page-title]').focus();
+  window.scrollTo(0, 0);
+}
+if (pagePicker) {
+  pagePicker.addEventListener('change', event => {
+    const id = event.target.value;
+    if (pages.has(id)) {
+      overlays.forEach(o => { if (o.open) o.close(); });
+      show(pages.get(id));
+    } else if (overlays.has(id)) {
+      const next = overlays.get(id);
+      if (!next.open) next.showModal();
+      const viewport = next.querySelector('.ws-viewport');
+      if (viewport) fit(viewport);
+    }
+    syncPagePicker();
+  });
+}
+const hotspotBtn = document.querySelector('[data-ws-hotspots]');
+if (hotspotBtn) {
+  hotspotBtn.addEventListener('click', () => {
+    hotspotsEnabled = !hotspotsEnabled;
+    hotspotBtn.setAttribute('aria-pressed', String(hotspotsEnabled));
+    if (hotspotsEnabled) pulseHotspots();
+  });
+}
+const pinsBtn = document.querySelector('[data-ws-pins-toggle]');
+if (pinsBtn) {
+  pinsBtn.addEventListener('click', () => {
+    const on = pinsBtn.getAttribute('aria-pressed') !== 'true';
+    pinsBtn.setAttribute('aria-pressed', String(on));
+    document.documentElement.dataset.wsPins = on ? 'on' : 'off';
+    if (!on) closePinBubble();
+  });
+}
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const target = event.target.closest?.('[data-action]:not(button)');
+  if (!target) return;
+  event.preventDefault();
+  target.click();
+});
+document.addEventListener('click', event => {
+  const pin = event.target.closest('[data-ws-pin]');
+  if (pin) {
+    event.stopPropagation();
+    const bubble = pin.parentElement.querySelector('.ws-pin-bubble');
+    if (bubble) {
+      const willOpen = bubble.hidden;
+      closePinBubble();
+      if (willOpen) { bubble.hidden = false; openPinPopover = bubble; }
+    }
+    return;
+  }
+  if (!event.target.closest('.ws-pin-bubble')) closePinBubble();
+  if (event.target.closest('.ws-preview-tools')) return;
+  if (event.target instanceof HTMLDialogElement && event.target.open) {
+    event.target.close();
+    return;
+  }
+  const trigger = event.target.closest('[data-action]');
+  if (!trigger) {
+    pulseHotspots();
+    return;
+  }
+  const { action, target, variantTarget, toast, toastTone } = trigger.dataset;
+  const overlay = trigger.closest('dialog');
+  if (action === 'navigate' && pages.has(target) && pages.get(target) !== page) {
+    stack.push(page);
+    overlay?.close();
+    show(pages.get(target));
+  }
+  if (action === 'back' && stack.length) {
+    overlay?.close();
+    show(stack.pop());
+  }
+  if (action === 'openOverlay' && overlays.has(target) && !overlays.get(target).open) {
+    overlay?.close();
+    const next = overlays.get(target);
+    next.showModal();
+    const viewport = next.querySelector('.ws-viewport');
+    if (viewport) fit(viewport);
+  }
+  if (action === 'closeOverlay') overlay?.close();
+  if (action === 'setVariant') {
+    const nextVariant = variantTarget || 'base';
+    const host = target === 'self'
+      ? trigger.closest('.ws-instance')
+      : document.querySelector('[data-component="' + CSS.escape(target) + '"]');
+    if (host) {
+      host.dataset.variant = nextVariant;
+      for (const layer of host.children) {
+        if (layer.classList?.contains('ws-variant-layer')) {
+          layer.hidden = layer.dataset.variantLayer !== nextVariant;
+        }
+      }
+    }
+  }
+  if (action === 'showToast' && toast) showToast(toast, toastTone);
+});
+</script></body></html>

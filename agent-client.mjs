@@ -8,7 +8,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 const usage = '用法：node agent-client.mjs tools | guide | reference | call TOOL [PARAMETERS.json|-]';
 const [command, toolName, input, ...rest] = process.argv.slice(2);
 const resources = { guide: 'workshop://agent-guide', reference: 'workshop://operation-reference' };
-const client = new Client({ name: 'workshop-local-client', version: '0.5.0' });
+const client = new Client({ name: 'workshop-local-client', version: '0.5.1' });
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [fileURLToPath(new URL('./agent-mcp.mjs', import.meta.url))],

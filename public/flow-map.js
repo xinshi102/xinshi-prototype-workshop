@@ -127,17 +127,20 @@ export function createFlowMap({ modalEl, toggleBtn, getProject, getCurrentSurfac
         const outCount = edges.filter(e => e.from === board.id).length;
         card.innerHTML = `
           <div class="flow-card-head">
-            <strong>${board.name}</strong>
+            <strong></strong>
             ${board.id === project.startPageId ? '<span class="flow-badge">起始页</span>' : ''}
           </div>
-          <div class="flow-card-thumb" style="background:${board.canvas?.background || '#ffffff'}">
+          <div class="flow-card-thumb">
             ${renderMiniWireframe(board)}
           </div>
           <div class="flow-card-meta">
-            <span>${board.canvas?.width || 960} × ${board.canvas?.height || 680}</span>
+            <span class="flow-card-size"></span>
             <span>${outCount ? outCount + ' 条连线' : '无外链'}</span>
           </div>
         `;
+        card.querySelector('strong').textContent = board.name;
+        card.querySelector('.flow-card-thumb').style.backgroundColor = board.canvas?.background || '#ffffff';
+        card.querySelector('.flow-card-size').textContent = `${board.canvas?.width || 960} × ${board.canvas?.height || 680}`;
         card.onclick = () => {
           close();
           onJumpSurface(board.id);

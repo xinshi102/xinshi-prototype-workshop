@@ -251,7 +251,7 @@ function reply(payload, images = []) {
   return { structuredContent: payload, content: [{ type: 'text', text: JSON.stringify(payload) }, ...images] };
 }
 
-const server = new Server({ name: 'xinshi-workshop', version: '0.5.0' }, {
+const server = new Server({ name: 'xinshi-workshop', version: '0.5.1' }, {
   capabilities: { tools: {}, resources: {} },
   instructions: '本机原型编辑器。新稿用 workshop_compose，已有工程先 inspect。review 返回真实截图，audit 只检查可以量化的问题。写入需要版本号，与人工画布共用数据。'
 });
