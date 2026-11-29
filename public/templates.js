@@ -253,7 +253,7 @@ export const PROJECT_TEMPLATES = Object.freeze([
             {
               kind: 'form',
               title: '联系信息',
-              fields: [{ kind: 'text', label: '工作邮箱', placeholder: 'name@example.com' }],
+              fields: [{ kind: 'text', label: '工作邮箱', placeholder: 'name@company.com' }],
               actions: [{ text: '提交预约', action: { kind: 'closeOverlay', targetId: null }, weight: 'primary' }]
             }
           ]

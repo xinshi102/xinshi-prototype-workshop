@@ -4,14 +4,14 @@
 
 ## 启动和配置
 
-在本仓库根目录运行 `npm ci` 和 `npm start`。已有工坊在运行时，可以直接接入。服务默认是 `http://127.0.0.1:4367`。MCP 使用标准 stdio 传输。下列是常见客户端的配置形状，把 Node 和脚本路径改成客户端可见的实际绝对路径。
+在工坊的 `app` 目录运行 `npm ci` 和 `npm start`。已有工坊在运行时，可以直接接入。服务默认是 `http://127.0.0.1:4367`。MCP 使用标准 stdio 传输。下列是常见客户端的配置形状，把 Node 和脚本路径改成客户端可见的实际绝对路径。
 
 ```json
 {
   "mcpServers": {
     "workshop": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/xinshi-prototype-workshop/agent-mcp.mjs"],
+      "args": ["/absolute/path/to/app/agent-mcp.mjs"],
       "env": {"WORKSHOP_URL": "http://127.0.0.1:4367"}
     }
   }
@@ -19,8 +19,6 @@
 ```
 
 客户端会收到结构化 JSON 和 PNG 图片。项目已有时可从 `workshop_list` 选工程。只提供终端的 Agent 也可以用本目录里的独立 MCP 客户端。它通过相同的 stdio 协议连接，可将截图保存成 PNG 供 Agent 查看。
-
-接入的客户端可以读取和修改本机工程。云端模型如何接收文案、资产与截图，取决于所用客户端和模型的配置。
 
 ```shell
 node agent-client.mjs tools

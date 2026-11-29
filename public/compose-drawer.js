@@ -109,11 +109,11 @@ export function createComposeDrawer({ drawerEl, openBtn, api, getProject, onAppl
 
   function render() {
     drawerEl.innerHTML = `
-      <div class="compose-panel" role="dialog" aria-label="简报排版">
+      <div class="compose-panel" role="dialog" aria-label="AI 简报生成器">
         <header class="compose-header">
           <div>
-            <h2>简报排版</h2>
-            <p class="hint">选页面区块，或粘贴 JSON 简报。本地排版后可在画布上继续编辑和撤销。</p>
+            <h2>AI 简报生成页面</h2>
+            <p class="hint">调用本地 compose 引擎自动排版，支持 ⌘Z 一键撤销。</p>
           </div>
           <button type="button" class="quiet" data-compose-close aria-label="关闭">×</button>
         </header>
